@@ -240,13 +240,26 @@ footer li{margin:4px 0}
   .js .garis{background-size:100% 3px}
 }
 @media print{.nav,.tanda,.kendali,.salin{display:none}.js .garis{background-size:100% 3px}}
+
+/* input pengukuran */
+.ukuran{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.ukuran label{display:block;font-weight:650;margin-bottom:6px}
+.ukuran input,.ukuran select{font:500 1.0625rem/1.2 var(--font);font-variant-numeric:tabular-nums;min-height:46px;width:170px;padding:0 12px;border:2px solid var(--pensil);border-radius:var(--r);background:var(--surface);color:var(--text)}
+.ukuran input:hover,.ukuran select:hover{background:var(--surface-hover)}
+.ukuran input[aria-invalid=true]{border-color:var(--pena)}
+.cepat button{padding:0 16px;font-variant-numeric:tabular-nums}
+.cepat button[aria-pressed=true]{border-color:var(--pensil);box-shadow:inset 0 0 0 1px var(--pensil)}
+.galat{min-height:1.4em;margin:10px 0}
+#simpul{margin:24px 0}
+.ukurt th{white-space:nowrap}
+@media(max-width:600px){.ukuran>div{flex:1 1 130px}.ukuran input,.ukuran select{width:100%}.ukuran .btn{width:100%}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <div class="tanda" aria-hidden="true"></div>
 <nav class="nav" aria-label="Utama"><div class="wrap"><b>Faktorial Jadwal Ujian</b>
-<ul><li><a href="#dataset">Dataset</a></li><li><a href="#faktorial">Faktorial</a></li><li><a href="#simulasi">Simulasi</a></li><li><a href="#kode">Kode</a></li><li><a href="#analisis">Analisis</a></li><li><a href="#waktu">Waktu</a></li></ul></div></nav>
+<ul><li><a href="#dataset">Dataset</a></li><li><a href="#faktorial">Faktorial</a></li><li><a href="#simulasi">Simulasi</a></li><li><a href="#kode">Kode</a></li><li><a href="#analisis">Analisis</a></li><li><a href="#waktu">Ukur</a></li></ul></div></nav>
 
 <main>
 <div class="hero"><div class="wrap">
@@ -410,13 +423,24 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </div></section>
 
 <section id="waktu"><div class="wrap">
-  <div class="kepala"><h2><span class="garis">Waktu eksekusi di perangkatmu</span></h2>
-  <p>Browser menjalankan kedua fungsi berulang kali, lalu mengambil median waktu per panggilan. Nilai n yang diukur adalah 1, 2, dan 3, sesuai banyaknya kolom nilai di dataset.</p></div>
+  <div class="kepala"><h2><span class="garis">Ukur Big-O dengan n sampai ribuan</span></h2>
+  <p>Jadwal ujian dari dataset tetap memakai n = 3. Di bagian ini n hanya angka uji, supaya pola pertumbuhannya terlihat. Angka ini tidak menyatakan banyaknya mata kuliah di dataset.</p></div>
+  <form id="form-ukur" class="ukuran" novalidate>
+    <div><label for="nmaks">n terbesar</label><input id="nmaks" type="number" inputmode="numeric" min="10" max="5000" step="1" value="1000" aria-describedby="galat"></div>
+    <div><label for="titik">Banyak titik data</label><select id="titik"><option>5</option><option selected>10</option><option>20</option></select></div>
+    <button class="btn" id="ukur">Ukur sekarang</button>
+  </form>
+  <div class="legenda cepat" id="cepat" role="group" aria-label="Pilihan cepat n terbesar"><button type="button" data-n="100">100</button><button type="button" data-n="500">500</button><button type="button" data-n="1000">1.000</button><button type="button" data-n="5000">5.000</button></div>
+  <p class="coret galat" id="galat" role="alert"></p>
   <div class="panel"><div class="legg"><span><i></i>Iteratif</span><span><i class="r"></i>Rekursif</span></div>
   <div class="grafik" id="grafik"><p class="tunda">Mengukur…</p></div></div>
-  <div class="kendali"><button class="btn" id="ukur">Ukur ulang</button></div>
-  <p id="simpul" aria-live="polite"></p>
-  <details><summary>Lihat angka pengukuran</summary><div class="gulung"><table><thead><tr><th class="a">n</th><th class="a">Iteratif (ns)</th><th class="a">Rekursif (ns)</th></tr></thead><tbody id="tw"></tbody></table></div></details>
+  <p id="simpul" class="jarak" aria-live="polite"></p>
+  <div class="gulung" tabindex="0" role="region" aria-label="Hasil pengukuran untuk tiap n"><table class="ukurt"><thead><tr><th class="a">n</th><th class="a">Perkalian iteratif</th><th class="a">Perkalian rekursif</th><th class="a">Panggilan rekursif</th><th class="a">Waktu iteratif (µs)</th><th class="a">Waktu rekursif (µs)</th><th class="a">Digit n!</th></tr></thead><tbody id="tw"></tbody></table></div>
+  <p class="sumber">Baris yang ditebalkan adalah n = 3 dari dataset. Banyaknya perkalian dan panggilan dicatat oleh penghitung saat fungsi berjalan.</p>
+  <details><summary>Cara pengukuran ini bekerja</summary>
+    <p>Browser menjalankan tiap fungsi berulang kali pada setiap n, lalu mengambil median dari 7 putaran. Waktunya dipengaruhi perangkat dan program lain, jadi angkanya berubah di tiap pengukuran. Bukti O(n) berasal dari banyaknya perkalian, C(n) = n.</p>
+    <p>Fungsi yang diukur memakai bilangan 64-bit, sehingga biaya tiap perkalian tetap. Mulai n = 171 hasilnya melewati batas bilangan itu dan tercatat sebagai tak hingga, tetapi banyaknya perkalian tetap n. Kolom terakhir menghitung digit n! dari jumlah logaritma.</p>
+    <p>Batas n adalah 5.000 karena versi rekursif menyimpan n + 1 panggilan di tumpukan, dan browser membatasi ukurannya.</p></details>
 </div></section>
 </main>
 
@@ -554,47 +578,103 @@ semua('.salin').forEach(b => b.onclick = async () => {
   setTimeout(() => b.textContent = 'Salin', 1600);
 });
 
-/* Pengukuran waktu */
-const NS = [1, 2, 3], F = [jadwalIteratif, jadwalRekursif];
+/* Pengukuran Big-O */
+const F = [jadwalIteratif, jadwalRekursif], N_MIN = 10, N_MAKS = 5000;
+const des = (x, d = 0) => x.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
 let data = null, buang = 0, sibuk = false;
+
+/* Versi berpenghitung: rumusnya sama, ditambah pencatat perkalian dan panggilan */
+function hitungIteratif(n) {
+  let hasil = 1, kali = 0;
+  for (let i = 1; i <= n; i++) { hasil = hasil * i; kali++; }
+  return { kali, panggil: 1 };
+}
+function hitungRekursif(n) {
+  const c = { kali: 0, panggil: 0 };
+  (function f(m) {
+    c.panggil++;
+    if (m === 0) return 1;
+    const h = f(m - 1) * m; c.kali++;
+    return h;
+  })(n);
+  return c;
+}
+/* Banyaknya digit n!, dari jumlah log10 */
+function digit(n) {
+  let s = 0;
+  for (let i = 2; i <= n; i++) s += Math.log10(i);
+  return Math.floor(s) + 1;
+}
 function sekali(f, v, ulang) {
   const a = performance.now();
   for (let i = 0; i < ulang; i++) buang += f(v) > 0 ? 1 : 0;
   return performance.now() - a;
 }
 const median = a => a.sort((x, y) => x - y)[a.length >> 1];
+const jeda = () => new Promise(r => setTimeout(r, 0));
+
+function bacaInput() {
+  const el = $('#nmaks'), v = Number(el.value), ok = el.value.trim() !== '' && Number.isInteger(v) && v >= N_MIN && v <= N_MAKS;
+  el.setAttribute('aria-invalid', !ok);
+  $('#galat').textContent = ok ? '' : `Isi bilangan bulat dari ${fmt(N_MIN)} sampai ${fmt(N_MAKS)}.`;
+  semua('#cepat button').forEach(b => b.setAttribute('aria-pressed', ok && Number(b.dataset.n) === v));
+  return ok ? v : null;
+}
 async function ukur() {
   if (sibuk) return;
-  sibuk = true; $('#ukur').disabled = true; $('#ukur').textContent = 'Mengukur…';
-  for (const f of F) for (const v of NS) sekali(f, v, 300000); // pemanasan
-  const hasil = NS.map(v => ({ n: v, s: [[], []] }));
-  for (let u = 0; u < 7; u++) {
+  const maks = bacaInput(); if (maks === null) return;
+  const titik = Number($('#titik').value), tombol = $('#ukur');
+  const ns = [...new Set([N.length, ...Array.from({ length: titik }, (_, i) => Math.round(maks * (i + 1) / titik))])].sort((a, b) => a - b);
+  sibuk = true; tombol.disabled = true; tombol.textContent = 'Mengukur…';
+  try {
+    await jeda();
+    const hasil = ns.map(v => ({ n: v, c: [hitungIteratif(v), hitungRekursif(v)], s: [[], []], u: [0, 0] }));
+    for (const f of F) for (const v of [N.length, maks]) for (let w = 0; w < 25;) w += sekali(f, v, Math.ceil(2e5 / v)) + .1; // pemanasan
     for (const h of hasil) F.forEach((f, k) => {
-      let ulang = 2000, w = sekali(f, h.n, ulang);
-      while (w < 8 && ulang < 3e7) { ulang *= 3; w = sekali(f, h.n, ulang); }
-      h.s[k].push(w / ulang * 1e6);
+      let u = Math.ceil(2e4 / h.n);
+      while (sekali(f, h.n, u) < 5 && u < 3e7) u *= 2;
+      h.u[k] = u;
     });
-    await new Promise(r => setTimeout(r, 0));
+    for (let p = 1; p <= 7; p++) {
+      tombol.textContent = `Mengukur ${p} dari 7`;
+      await jeda();
+      for (const h of hasil) F.forEach((f, k) => h.s[k].push(sekali(f, h.n, h.u[k]) / h.u[k] * 1e3));
+    }
+    data = hasil.map(h => ({ n: h.n, c: h.c, v: h.s.map(median) }));
+    lukis(); isiTabel();
+  } catch (e) {
+    if (!(e instanceof RangeError)) throw e;
+    $('#galat').textContent = 'Tumpukan pemanggilan di browser ini penuh sebelum rekursi selesai. Coba n yang lebih kecil.';
+  } finally {
+    sibuk = false; tombol.disabled = false; tombol.textContent = 'Ukur sekarang';
   }
-  data = hasil.map(h => ({ n: h.n, v: h.s.map(median) }));
-  sibuk = false; $('#ukur').disabled = false; $('#ukur').textContent = 'Ukur ulang';
-  lukis();
 }
-const des = (x, d = 0) => x.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+function isiTabel() {
+  $('#tw').innerHTML = data.map(d => `<tr${d.n === N.length ? ' class="pilihan"' : ''}><td class="a">${fmt(d.n)}</td><td class="a">${fmt(d.c[0].kali)}</td><td class="a">${fmt(d.c[1].kali)}</td><td class="a">${fmt(d.c[1].panggil)}</td><td class="a">${des(d.v[0], 3)}</td><td class="a">${des(d.v[1], 3)}</td><td class="a">${fmt(digit(d.n))}</td></tr>`).join('');
+  const z = data[data.length - 1], a = data.find(d => d.n > N.length && d.n * 2 >= z.n), q = (x, y) => des(x / y, 1);
+  $('#simpul').textContent = `Dari n = ${fmt(a.n)} ke n = ${fmt(z.n)}, n naik ${q(z.n, a.n)} kali dan banyaknya perkalian naik ${q(z.c[0].kali, a.c[0].kali)} kali. Waktu terukur naik ${q(z.v[0], a.v[0])} kali di versi iteratif dan ${q(z.v[1], a.v[1])} kali di versi rekursif.`;
+}
+/* Langkah sumbu yang bulat */
+function langkah(mak, bagi) {
+  const p = 10 ** Math.floor(Math.log10(mak / bagi));
+  return [1, 2, 2.5, 5, 10].map(q => q * p).find(q => q * bagi >= mak * .999) || 10 * p;
+}
+const desimal = s => { let d = 0; while (d < 6 && Math.abs(s * 10 ** d - Math.round(s * 10 ** d)) > 1e-6) d++; return d; };
 function lukis() {
   if (!data) return;
-  const g = $('#grafik'), W = Math.max(260, g.clientWidth), kecil = W < 600, H = kecil ? 300 : 360;
-  const L = 48, R = kecil ? 18 : 92, A = 30, B = 50, C = ['var(--accent)', 'var(--rekursif)'];
-  const mak = Math.max(...data.flatMap(d => d.v)), p = 10 ** Math.floor(Math.log10(mak / 4));
-  const st = [1, 2, 2.5, 5, 10].map(q => q * p).find(q => q * 5 >= mak) || 10 * p, top = Math.ceil(mak / st) * st;
-  const x = v => L + (W - L - R) * v / 3, y = v => H - B - (H - A - B) * v / top;
+  const g = $('#grafik'), W = Math.max(260, g.clientWidth), kecil = W < 600, H = kecil ? 300 : 380;
+  const L = 56, R = kecil ? 18 : 92, A = 30, B = 50, C = ['var(--accent)', 'var(--rekursif)'];
+  const mak = Math.max(...data.flatMap(d => d.v)), st = langkah(mak, 5), top = Math.ceil(mak / st - 1e-9) * st, ds = desimal(st);
+  const nm = data[data.length - 1].n, sx = langkah(nm, kecil ? 4 : 5);
+  const x = v => L + (W - L - R) * v / nm, y = v => H - B - (H - A - B) * v / top;
   let s = '';
-  for (let v = 0; v <= top + 1e-9; v += st) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${des(v, Number.isInteger(st) ? 0 : Number.isInteger(Math.round(st * 1e6) / 1e5) ? 1 : 2)}</text>`;
-  NS.forEach(v => s += `<text x="${x(v)}" y="${H - B + 20}" text-anchor="middle">${v}</text>`);
-  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">n</text><text x="0" y="13">nanodetik per panggilan</text>`;
+  for (let i = 0; i * st <= top + st / 1e3; i++) { const v = i * st; s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${des(v, ds)}</text>`; }
+  for (let v = 0; v <= nm; v += sx) s += `<text x="${x(v)}" y="${H - B + 20}" text-anchor="middle">${des(v, desimal(sx))}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">n</text><text x="0" y="13">mikrodetik per panggilan</text>`;
+  const jari = data.length > 12 && kecil ? 3 : 4.5;
   [0, 1].forEach(k => {
     s += `<polyline fill="none" stroke="${C[k]}" stroke-width="2" stroke-linejoin="round" points="${data.map(d => x(d.n) + ',' + y(d.v[k])).join(' ')}"/>` +
-      data.map(d => `<circle cx="${x(d.n)}" cy="${y(d.v[k])}" r="4.5" fill="${C[k]}" stroke="var(--surface)" stroke-width="2"/>`).join('');
+      data.map(d => `<circle cx="${x(d.n)}" cy="${y(d.v[k])}" r="${jari}" fill="${C[k]}" stroke="var(--surface)" stroke-width="${jari > 4 ? 2 : 1}"/>`).join('');
   });
   const e = data[data.length - 1].v;
   if (!kecil) {
@@ -603,21 +683,24 @@ function lukis() {
     s += `<text x="${W - R + 12}" y="${a + 5}">Iteratif</text><text x="${W - R + 12}" y="${b + 5}">Rekursif</text>`;
   }
   s += `<line id="silang" y1="${A}" y2="${H - B}" stroke="var(--pensil)" visibility="hidden"/>`;
-  g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik waktu per panggilan terhadap n untuk versi iteratif dan rekursif">${s}</svg><div class="tip" hidden></div>`;
+  g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik waktu per panggilan terhadap n, dari 3 sampai ${fmt(nm)}, untuk versi iteratif dan rekursif">${s}</svg><div class="tip" hidden></div>`;
   const sv = g.querySelector('svg'), tp = g.querySelector('.tip'), sl = g.querySelector('#silang');
-  sv.onpointermove = ev => {
+  sv.onpointermove = sv.onpointerdown = ev => {
     const q = sv.getBoundingClientRect(), px = (ev.clientX - q.left) * W / q.width;
     const d = data.reduce((a, b) => Math.abs(x(b.n) - px) < Math.abs(x(a.n) - px) ? b : a), X = x(d.n);
     sl.setAttribute('x1', X); sl.setAttribute('x2', X); sl.setAttribute('visibility', 'visible');
     tp.hidden = false;
-    tp.innerHTML = `<b>n = ${d.n}</b><br>Iteratif ${des(d.v[0], 1)} ns<br>Rekursif ${des(d.v[1], 1)} ns`;
-    tp.style.left = (X + 12 + tp.offsetWidth > W ? X - tp.offsetWidth - 12 : X + 12) + 'px';
+    tp.innerHTML = `<b>n = ${fmt(d.n)}</b><br>${fmt(d.c[0].kali)} perkalian<br>Iteratif ${des(d.v[0], 3)} µs<br>Rekursif ${des(d.v[1], 3)} µs`;
+    tp.style.left = (X + 12 + tp.offsetWidth > W ? Math.max(0, X - tp.offsetWidth - 12) : X + 12) + 'px';
   };
   sv.onpointerleave = () => { tp.hidden = true; sl.setAttribute('visibility', 'hidden'); };
-  $('#simpul').textContent = `Pada n = 3, versi iteratif butuh ${des(e[0], 1)} ns dan versi rekursif ${des(e[1], 1)} ns. Selisih sekecil ini mudah berubah tiap pengukuran, jadi bukti O(n) tetap berasal dari hitungan C(n) = n di bagian Analisis.`;
-  $('#tw').innerHTML = data.map(d => `<tr><td class="a">${d.n}</td><td class="a">${des(d.v[0], 1)}</td><td class="a">${des(d.v[1], 1)}</td></tr>`).join('');
 }
-$('#ukur').onclick = ukur;
+$('#form-ukur').onsubmit = e => { e.preventDefault(); ukur(); };
+$('#nmaks').oninput = bacaInput;
+$('#cepat').onclick = e => {
+  const b = e.target.closest('button'); if (!b || sibuk) return;
+  $('#nmaks').value = b.dataset.n; ukur();
+};
 let rs;
 addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(lukis); });
 
